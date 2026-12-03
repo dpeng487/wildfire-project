@@ -1,6 +1,8 @@
-import pandas as pd 
+import pandas as pd
+from pathlib import Path
 
-data = pd.read_csv("air_quality.csv") #stores the table into a variable called data
+folder = Path(__file__).parent #the folder this script is in, so the csv is found no matter where you run it from
+data = pd.read_csv(folder / "air_quality_practice.csv") #stores the table into a variable called data
 
 print(data.head(8)) #creates first 5 rows
 print(list(data.columns)) #creates first 4 columns
@@ -14,16 +16,19 @@ import matplotlib.pyplot as plt
 
 data["date"] = pd.to_datetime(data["date"]) #changes the data column into real dates python can understand
 
-plt.plot(data["date"], data["pm2.5"], marker="o") #puts a dot on each point
-plt.xlabel("Date") #titles the x axis date
-plt.ylabel("PM2.5") #titles the y axis with pm2.5
-plt.title("Simi Valley Air Quality") #titles the whole graph 
-plt.xticks(rotation=45) #tilts the dates so they are easier to read
-plt.tight_layout() #automatically fixes spacing
+fig, (line_graph, bar_graph) = plt.subplots(1, 2, figsize=(13, 5)) #one window with two graphs side by side, so closing it once ends the program
+
+line_graph.plot(data["date"], data["pm2.5"], marker="o") #puts a dot on each point
+line_graph.axvline(pd.Timestamp("2024-11-06"), color="red", linestyle="--", label="Mountain Fire starts") #marks the day the fire started
+line_graph.legend() #shows the label for the red line
+line_graph.set_xlabel("Date") #titles the x axis date
+line_graph.set_ylabel("PM2.5 (µg/m³)") #titles the y axis with pm2.5 and its units
+line_graph.set_title("Simi Valley Air Quality During the Mountain Fire (Nov 2024)") #titles the graph
+line_graph.tick_params(axis="x", rotation=45) #tilts the dates so they are easier to read
 
 
 
-period_averages = data.groupby("period")["pm2.5"].mean()
+period_averages = data.groupby("period")["pm2.5"].mean().reindex(["before", "during", "after"]) #puts the periods in time order instead of alphabetical
 
 print("\nAverage PM2.5 by period:")
 
@@ -32,17 +37,12 @@ for period, average in period_averages.items():
 print("\n")
 
 
-plt.figure() #tells python to start a new graph
+period_averages.plot(kind="bar", ax=bar_graph) #draws the bar chart on the right side of the same window
+bar_graph.set_xlabel("Fire Period")
+bar_graph.set_ylabel("Average PM2.5 (µg/m³)")
+bar_graph.set_title("PM2.5 Before, During, and After the Mountain Fire")
+bar_graph.tick_params(axis="x", rotation=0)
 
-period_averages.plot(kind="bar")
-plt.xlabel("Fire Period")
-plt.ylabel("Average PM2.5")
-plt.title("PM2.5 Before, During, and After the Fire")
-plt.xticks(rotation=0)
-plt.tight_layout()
-
-
-
-
-plt.show() #displays the graphs
+plt.tight_layout() #automatically fixes spacing
+plt.show() #displays the window; the program ends when you close it
   
