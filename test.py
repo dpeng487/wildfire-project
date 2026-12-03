@@ -2,10 +2,10 @@ import pandas as pd
 from pathlib import Path
 
 folder = Path(__file__).parent #the folder this script is in, so the csv is found no matter where you run it from
-data = pd.read_csv(folder / "air_quality_practice.csv") #stores the table into a variable called data
+data = pd.read_csv(folder / "simi_valley_pm25_nov2024.csv") #stores the table into a variable called data
 
-print(data.head(8)) #creates first 5 rows
-print(list(data.columns)) #creates first 4 columns
+print(data.head(8)) #shows the first 8 rows
+print(list(data.columns)) #lists the names of all the columns
 
 
 print(f"\nAverage PM2.5: {data['pm2.5'].mean():.2f}") # avg
